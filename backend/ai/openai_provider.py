@@ -3,49 +3,70 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from ai.base_provider import BaseProvider
-
 
 load_dotenv()
 
 
-class OpenAIProvider(BaseProvider):
+class OpenAIProvider:
 
-	def __init__(self):
+    def __init__(self):
 
-		self.client = OpenAI(
-			api_key=os.getenv("OPENAI_API_KEY")
-		)
+        api_key = os.getenv(
+            "OPENAI_API_KEY"
+        )
 
+        if not api_key:
 
-	def generate_text(self, prompt: str) -> str:
-
-		response = self.client.chat.completions.create(
-			model="gpt-4.1-mini",
-			messages=[
-				{
-					"role": "user",
-					"content": prompt
-				}
-			]
-		)
-
-		return response.choices[0].message.content
+            raise Exception(
+                "OPENAI_API_KEY missing from .env"
+            )
 
 
-	def health_check(self) -> bool:
-
-		try:
-
-			return self.client.api_key is not None
-
-		except Exception:
-
-			return False
+        self.client = OpenAI(
+            api_key=api_key
+        )
 
 
-	def provider_name(self) -> str:
+    def provider_name(self):
 
-		return "OpenAI"
+        return "OpenAI"
 
 
+    def health_check(self):
+
+        return True
+
+
+    def generate_text(self, prompt, model=None):
+
+        if model is None:
+
+            model = "gpt-4.1-mini"
+
+
+        response = self.client.chat.completions.create(
+
+            model=model,
+
+            messages=[
+
+                {
+                    "role": "system",
+                    "content": (
+                        "You are BeeAI, an advanced AI assistant."
+                    )
+                },
+
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+
+            ],
+
+            temperature=0.7
+
+        )
+
+
+        return response.choices[0].message.content

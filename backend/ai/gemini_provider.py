@@ -3,36 +3,54 @@ import os
 from dotenv import load_dotenv
 from google import genai
 
-from ai.base_provider import BaseProvider
-
 
 load_dotenv()
 
 
-class GeminiProvider(BaseProvider):
+class GeminiProvider:
 
     def __init__(self):
 
+        api_key = os.getenv(
+            "GEMINI_API_KEY"
+        )
+
+        if not api_key:
+
+            raise Exception(
+                "GEMINI_API_KEY missing from .env"
+            )
+
+
         self.client = genai.Client(
-            api_key=os.getenv("GEMINI_API_KEY")
+            api_key=api_key
         )
 
 
-    def generate_text(self, prompt: str) -> str:
-
-        response = self.client.models.generate_content(
-            model="gemini-2.0-flash",
-            contents=prompt
-        )
-
-        return response.text
-
-
-    def health_check(self) -> bool:
-
-        return os.getenv("GEMINI_API_KEY") is not None
-
-
-    def provider_name(self) -> str:
+    def provider_name(self):
 
         return "Gemini"
+
+
+    def health_check(self):
+
+        return True
+
+
+    def generate_text(self, prompt, model=None):
+
+        if model is None:
+
+            model = "gemini-2.0-flash"
+
+
+        response = self.client.models.generate_content(
+
+            model=model,
+
+            contents=prompt
+
+        )
+
+
+        return response.text
