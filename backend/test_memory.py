@@ -1,14 +1,18 @@
-from agents.memory_agent import memory
+from memory.memory_manager import MemoryManager
 
-save = memory.save_memory(
-    "youtube_channel",
-    "Christian history documentaries"
+
+memory = MemoryManager()
+
+
+memory.remember(
+    "youtube",
+    "Bible mystery videos perform well"
 )
 
-print(save)
 
-retrieve = memory.get_memory(
-    "youtube_channel"
+result = memory.recall(
+    "youtube"
 )
 
-print(retrieve)
+
+print(result)
